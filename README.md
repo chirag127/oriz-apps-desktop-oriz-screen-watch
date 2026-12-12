@@ -42,7 +42,7 @@ flowchart LR
 | Scoring    | pure Python (deterministic z-score math) |
 | Storage    | git-as-DB (JSON committed each run) |
 | Notify     | Telegram Bot API |
-| Dashboard  | vanilla HTML/CSS/JS, GitHub Pages |
+| Dashboard  | Astro 7 static site, @chirag127/oriz-design + oriz-shell, GitHub Pages |
 | CI/cron    | GitHub Actions (`test.yml`, `scrape.yml`, `deploy.yml`) |
 | Tests      | `pytest` (HTTP fully mocked — golden fixture) |
 
@@ -68,11 +68,13 @@ python -m screen_watch -v           # live scrape + score + write data/
 python -m screen_watch --no-notify  # skip Telegram
 ```
 
-Preview the dashboard locally (the deployed Pages layout puts `index.html` and `data/` side by side, so serve them that way):
+Build and preview the dashboard (needs `../oriz-kit` built, linked with `file:`):
 
 ```bash
-mkdir -p _site && cp dashboard/* _site/ && cp -r data _site/data
-python -m http.server -d _site 8000   # open http://localhost:8000/
+npm install --legacy-peer-deps
+npm test
+npm run build
+npm run preview   # http://127.0.0.1:4321/oriz-screen-watch/
 ```
 
 ## Telegram setup

@@ -57,4 +57,4 @@ Python scraper repo (git-as-DB, GitHub Actions cron). Own visual identity: "edit
 - **cron reliability**: `concurrency` queue (cancel-in-progress: false), off-minute cron `17 2 * * 1-5`, rebase-before-push guard, `if: failure()` Telegram alert. GitHub schedule cron is best-effort.
 - **Tests**: pytest, HTTP fully MOCKED — the parser golden test reads `tests/fixtures/screener_tcs.html` (real captured page), never hits the network. `py -m pytest -q` on this Windows box (`py` launcher).
 - **Config**: everything in `src/screen_watch/config.py`. TICKERS overridable via `data/watchlist.json` > env `SCREEN_WATCH_TICKERS` > default.
-- **Dashboard**: static `dashboard/` reads `data/stocks.json`, deployed to GitHub Pages by `deploy.yml`.
+- **Dashboard**: Astro 7 static site (`src/`), oriz-shell header and sidebar, data from `data/stocks.json` at build time and copied to `dist/data`. Build: `npm install --legacy-peer-deps && npm run build`. Deployed to GitHub Pages by `deploy.yml`.
