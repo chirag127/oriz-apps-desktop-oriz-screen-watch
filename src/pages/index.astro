@@ -1,20 +1,31 @@
 ---
+import { Card, CardContent, CardDescription, CardHeader } from '@chirag127/oriz-shell'
+import Ranking from '~/components/Ranking'
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import { type Stock, tileStats } from '~/lib/stocks'
 import data from '../../data/stocks.json'
-import { rowsHtml, tileStats, sortStocks, type Stock } from '~/lib/stocks'
 
 const stocks = data.stocks as Stock[]
 const tiles = tileStats(stocks)
-const initial = rowsHtml(sortStocks(stocks, 'value_score', false, 'primary'), 'primary')
-const updated = data.ts ? new Date(data.ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''
+const updated = data.ts
+  ? new Date(data.ts).toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
+    })
+  : ''
 const toc = [
   { id: 'ranking', label: 'Value ranking' },
   { id: 'method', label: 'How the score works' },
 ]
-const cols: [string, string, boolean][] = [
-  ['rank', '#', true], ['ticker', 'Ticker', false], ['name', 'Company', false], ['current_price', 'Price ₹', true],
-  ['pe', 'P/E', true], ['pb', 'P/B', true], ['dividend_yield', 'Div %', true], ['roce', 'ROCE %', true],
-  ['roe', 'ROE %', true], ['value_score', 'Value', true],
+const kpis = [
+  { id: 'k-count', label: 'Tracked', value: tiles.count, num: true },
+  { id: 'k-cheap', label: 'Cheapest', value: tiles.cheapest, num: false },
+  { id: 'k-pe', label: 'Median P/E', value: tiles.pe, num: true },
+  { id: 'k-dy', label: 'Median dividend yield', value: tiles.dy, num: true },
 ]
 ---
 <BaseLayout toc={toc}>
@@ -24,37 +35,22 @@ const cols: [string, string, boolean][] = [
   </div>
 
   <ul class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
-    <li class="rounded-lg border bg-card p-4"><p class="text-sm text-muted-foreground">Tracked</p><p class="mt-1 text-2xl font-semibold num" id="k-count">{tiles.count}</p></li>
-    <li class="rounded-lg border bg-card p-4"><p class="text-sm text-muted-foreground">Cheapest</p><p class="mt-1 text-2xl font-semibold" id="k-cheap">{tiles.cheapest}</p></li>
-    <li class="rounded-lg border bg-card p-4"><p class="text-sm text-muted-foreground">Median P/E</p><p class="mt-1 text-2xl font-semibold num" id="k-pe">{tiles.pe}</p></li>
-    <li class="rounded-lg border bg-card p-4"><p class="text-sm text-muted-foreground">Median dividend yield</p><p class="mt-1 text-2xl font-semibold num" id="k-dy">{tiles.dy}</p></li>
+    {kpis.map((k) => (
+      <li>
+        <Card size="sm" className="gap-1">
+          <CardHeader>
+            <CardDescription>{k.label}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p class:list={['text-2xl font-semibold', k.num && 'num']} id={k.id}>{k.value}</p>
+          </CardContent>
+        </Card>
+      </li>
+    ))}
   </ul>
 
   <h2 id="ranking" class="mt-8 scroll-mt-4 text-xl font-semibold">Value ranking</h2>
-  <div class="mt-3 flex flex-wrap items-center gap-3">
-    <label for="q" class="sr-only">Filter ticker or name</label>
-    <input id="q" type="search" placeholder="Filter ticker or name" class="h-11 min-w-0 flex-1 rounded-md border bg-background px-3 sm:max-w-sm" />
-    <div role="group" aria-label="Ranking method" class="inline-flex overflow-hidden rounded-md border">
-      <button type="button" data-rank="primary" aria-pressed="true" class="rt h-11 px-4 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground">Value 50 (4-factor)</button>
-      <button type="button" data-rank="alt" aria-pressed="false" class="rt h-11 border-l px-4 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground">Enhanced (3-factor)</button>
-    </div>
-  </div>
-
-  <div class="mt-4 overflow-x-auto rounded-xl border bg-card">
-    <table class="w-full text-sm" id="grid">
-      <thead>
-        <tr class="text-left text-muted-foreground">
-          {cols.map(([k, l, n]) => (
-            <th scope="col" data-sort={k} class:list={['px-3 py-3 font-medium', n && 'text-right', k === 'name' && 'hidden md:table-cell']}>
-              <button type="button" class="sortable inline-flex items-center gap-1 hover:text-foreground" data-sort-btn={k}>{l}<span class="sort-ind" aria-hidden="true"></span></button>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody id="rows" set:html={initial} />
-    </table>
-    <p id="empty" hidden class="p-6 text-center text-muted-foreground">No stocks match.</p>
-  </div>
+  <Ranking client:load stocks={stocks} />
 
   <section id="method" class="mt-10 scroll-mt-4 space-y-3">
     <h2 class="text-2xl font-semibold">How the value score works</h2>
@@ -63,45 +59,3 @@ const cols: [string, string, boolean][] = [
     <p class="text-sm text-muted-foreground">General information, not investment advice. Data from screener.in; verify before acting.</p>
   </section>
 </BaseLayout>
-
-<script>
-  import data from '../../data/stocks.json'
-  import { filterStocks, rowsHtml, sortStocks, type RankMode, type SortKey, type Stock } from '~/lib/stocks'
-
-  const stocks = data.stocks as Stock[]
-  let mode: RankMode = 'primary'
-  let key: SortKey = 'value_score'
-  let asc = false
-  let query = ''
-  const rows = document.getElementById('rows') as HTMLElement
-  const empty = document.getElementById('empty') as HTMLElement
-
-  function render() {
-    const list = sortStocks(filterStocks(stocks, query), key, asc, mode)
-    rows.innerHTML = rowsHtml(list, mode)
-    empty.hidden = list.length > 0
-    for (const th of document.querySelectorAll<HTMLElement>('th[data-sort]')) {
-      const on = th.dataset.sort === key
-      th.setAttribute('aria-sort', on ? (asc ? 'ascending' : 'descending') : 'none')
-      const ind = th.querySelector('.sort-ind')
-      if (ind) ind.textContent = on ? (asc ? '▴' : '▾') : ''
-    }
-  }
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-sort-btn]')) {
-    b.addEventListener('click', () => {
-      const k = b.dataset.sortBtn as SortKey
-      if (key === k) asc = !asc
-      else { key = k; asc = k === 'rank' || k === 'ticker' || k === 'name' }
-      render()
-    })
-  }
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.rt')) {
-    b.addEventListener('click', () => {
-      mode = b.dataset.rank as RankMode
-      for (const o of document.querySelectorAll('.rt')) o.setAttribute('aria-pressed', String(o === b))
-      render()
-    })
-  }
-  document.getElementById('q')?.addEventListener('input', (e) => { query = (e.target as HTMLInputElement).value; render() })
-  render()
-</script>

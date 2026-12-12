@@ -1,5 +1,6 @@
 ---
 import '~/styles/global.css'
+import { buttonVariants, Card, CardContent, cn } from '@chirag127/oriz-shell'
 import Base from '@chirag127/oriz-shell/BaseLayout.astro'
 import Footer from '@chirag127/oriz-shell/Footer.astro'
 import Header from '@chirag127/oriz-shell/Header.astro'
@@ -16,25 +17,30 @@ const nav = [
   { label: 'Ranking', href: `${base}/#ranking` },
   { label: 'Method', href: `${base}/#method` },
 ]
+const navLink = cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start')
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: `Oriz ${SITE.name}`, url: SITE.origin, description }]
 ---
 <Base title={title} description={description} siteName="Oriz Screen Watch" siteUrl={SITE.origin} jsonLd={jsonLd}>
   <Header slot="header" name="Oriz Screen Watch" homeHref={`${base}/`} badge="SW" section="Screen Watch" nav={nav} />
   <div class="flex w-full flex-col lg:flex-row lg:gap-8">
-    <aside aria-label="Page navigation" class="mb-6 lg:mb-0 lg:w-64 lg:shrink-0 lg:self-start lg:rounded-xl lg:border lg:bg-card lg:p-4">
-      <nav aria-label="On this page">
-        <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">On this page</p>
-        <ul class="grid gap-1">
-          {toc.map((t) => <li><a href={`#${t.id}`} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">{t.label}</a></li>)}
-        </ul>
-      </nav>
-      <nav aria-label="Elsewhere" class="mt-5">
-        <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">Elsewhere</p>
-        <ul class="grid gap-1">
-          <li><a href="https://oriz.in/" class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">Oriz home</a></li>
-          <li><a href={SITE.repo} rel="noopener" class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">GitHub</a></li>
-        </ul>
-      </nav>
+    <aside aria-label="Page navigation" class="mb-6 lg:mb-0 lg:w-64 lg:shrink-0 lg:self-start">
+      <Card size="sm">
+        <CardContent className="gap-5">
+          <nav aria-label="On this page">
+            <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">On this page</p>
+            <ul class="grid gap-1">
+              {toc.map((t) => <li><a href={`#${t.id}`} class={navLink}>{t.label}</a></li>)}
+            </ul>
+          </nav>
+          <nav aria-label="Elsewhere">
+            <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">Elsewhere</p>
+            <ul class="grid gap-1">
+              <li><a href="https://oriz.in/" class={navLink}>Oriz home</a></li>
+              <li><a href={SITE.repo} rel="noopener" class={navLink}>GitHub</a></li>
+            </ul>
+          </nav>
+        </CardContent>
+      </Card>
     </aside>
     <article class="min-w-0 flex-1"><slot /></article>
   </div>
