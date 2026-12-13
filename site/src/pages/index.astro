@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '@chirag127/oriz-
 import Ranking from '~/components/Ranking'
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { type Stock, tileStats } from '~/lib/stocks'
-import data from '../../data/stocks.json'
+import data from '../../../data/stocks.json'
 
 const stocks = data.stocks as Stock[]
 const tiles = tileStats(stocks)

@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
+      - 'site/**'
       - 'public/**'
       - 'data/**'
       - 'scripts/**'
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
-          path: oriz-screen-watch
+          path: w/a/d/oriz-screen-watch
 
       - uses: actions/setup-node@v5
         with:
@@ -43,14 +43,14 @@ jobs:
 
       - name: Build shared kit (oriz-kit, linked with file:)
         run: |
-          git clone --depth 1 https://github.com/chirag127/oriz-kit.git oriz-kit
-          cd oriz-kit
+          git clone --depth 1 https://github.com/chirag127/oriz-kit.git w/kit
+          cd w/kit
           corepack enable
           pnpm install --frozen-lockfile
           pnpm --filter @chirag127/oriz-shell build
 
       - name: Build site
-        working-directory: oriz-screen-watch
+        working-directory: w/a/d/oriz-screen-watch/site
         run: |
           npm install --legacy-peer-deps
           npm run build
@@ -58,6 +58,6 @@ jobs:
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: oriz-screen-watch/dist
+          path: w/a/d/oriz-screen-watch/dist
       - id: deployment
         uses: actions/deploy-pages@v5
