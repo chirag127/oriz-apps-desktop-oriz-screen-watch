@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -41,9 +43,22 @@ def _load(name: str, default):
 
 
 def _write(name: str, payload) -> None:
+    content = json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8")
     f = data_dir() / name
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb", dir=f.parent,
+                                         prefix=f".{f.name}.", suffix=".tmp",
+                                         delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, f)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def write_stocks(scored: list[dict]) -> str:

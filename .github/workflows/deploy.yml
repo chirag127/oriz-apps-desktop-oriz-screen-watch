@@ -43,8 +43,8 @@ jobs:
 
       - name: Build shared kit (oriz-kit, linked with file:)
         run: |
-          git clone --depth 1 https://github.com/chirag127/oriz-kit.git w/kit
-          cd w/kit
+          git clone --depth 1 https://github.com/chirag127/oriz-kit.git w/oriz-misc/subs/oriz-kit
+          cd w/oriz-misc/subs/oriz-kit
           corepack enable
           pnpm install --frozen-lockfile
           pnpm --filter @chirag127/oriz-shell build
@@ -58,6 +58,6 @@ jobs:
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: w/a/d/oriz-screen-watch/dist
+          path: w/a/d/oriz-screen-watch/site/dist
       - id: deployment
         uses: actions/deploy-pages@v5

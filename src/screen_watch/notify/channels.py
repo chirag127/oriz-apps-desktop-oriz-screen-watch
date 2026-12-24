@@ -63,7 +63,8 @@ def send_telegram(message: str) -> bool:
         log.info("telegram: sent")
         return True
     except Exception as e:  # noqa: BLE001
-        log.warning("telegram send failed: %s", e)
+        # HTTP errors include the request URL, which contains the bot token.
+        log.warning("telegram send failed (%s)", type(e).__name__)
         return False
 
 
